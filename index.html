@@ -1,0 +1,155 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>SDGs 不塑永續－淨灘</title>
+<style>
+  body {
+    margin: 0;
+    padding: 0;
+    overflow: hidden;
+    font-family: "Noto Sans TC", sans-serif;
+    background: url('https://images.unsplash.com/photo-1507525428034-b723cf961d3e?auto=format&fit=crop&w=1600&q=80') no-repeat center center/cover;
+    height: 100vh;
+    position: relative;
+  }
+
+  header {
+    position: fixed;
+    top: 0;
+    width: 100%;
+    background: rgba(255, 255, 255, 0.85);
+    display: flex;
+    justify-content: space-between;
+    padding: 10px 20px;
+    box-shadow: 0 2px 5px rgba(0,0,0,0.3);
+    z-index: 10;
+  }
+
+  header h1 {
+    font-size: 24px;
+    font-weight: 700;
+    color: #0077b6;
+  }
+
+  #scoreboard {
+    font-size: 18px;
+    font-weight: bold;
+    color: #333;
+  }
+
+  .trash {
+    position: absolute;
+    width: 60px;
+    height: 60px;
+    cursor: pointer;
+    transition: transform 0.2s, opacity 0.3s;
+    z-index: 5;
+  }
+
+  .trash:hover {
+    transform: scale(1.1);
+  }
+
+  #message {
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    transform: translate(-50%, -50%);
+    font-size: 36px;
+    color: #fff;
+    text-shadow: 2px 2px 6px #000;
+    display: none;
+    text-align: center;
+    z-index: 20;
+  }
+
+  #next-level {
+    display: block;
+    margin: 20px auto;
+    padding: 12px 24px;
+    background: #00a896;
+    border: none;
+    color: white;
+    font-size: 20px;
+    border-radius: 8px;
+    cursor: pointer;
+  }
+
+  #next-level:hover {
+    background: #028090;
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <h1>SDGs 不塑永續－淨灘</h1>
+  <div id="scoreboard">分數：0　｜　進度：0 / 50</div>
+</header>
+
+<div id="game"></div>
+
+<div id="message">
+  <p>🌊 任務成功！你淨化了整個海灘！</p>
+  <button id="next-level">前往下一關</button>
+</div>
+
+<script>
+  const trashImages = [
+    "https://cdn-icons-png.flaticon.com/512/2921/2921822.png", // 保特瓶
+    "https://cdn-icons-png.flaticon.com/512/1047/1047711.png", // 紙餐盒
+    "https://cdn-icons-png.flaticon.com/512/1047/1047734.png", // 塑膠袋
+    "https://cdn-icons-png.flaticon.com/512/4832/4832932.png", // 保麗龍
+    "https://cdn-icons-png.flaticon.com/512/706/706164.png",   // 飲料杯
+    "https://cdn-icons-png.flaticon.com/512/565/565547.png"    // 其他垃圾
+  ];
+
+  const scores = [10, 15, 8, 12, 10, 5];
+  const totalTrash = 50;
+  let picked = 0;
+  let score = 0;
+
+  const gameArea = document.getElementById("game");
+  const scoreboard = document.getElementById("scoreboard");
+  const message = document.getElementById("message");
+
+  // 生成垃圾
+  for (let i = 0; i < totalTrash; i++) {
+    const img = document.createElement("img");
+    const index = Math.floor(Math.random() * trashImages.length);
+    img.src = trashImages[index];
+    img.classList.add("trash");
+    img.dataset.score = scores[index];
+
+    // 隨機位置（限制下半部）
+    const x = Math.random() * (window.innerWidth - 80);
+    const y = window.innerHeight / 2 + Math.random() * (window.innerHeight / 2 - 100);
+    const rotation = Math.random() * 360;
+
+    img.style.left = `${x}px`;
+    img.style.top = `${y}px`;
+    img.style.transform = `rotate(${rotation}deg)`;
+
+    img.addEventListener("click", () => {
+      score += parseInt(img.dataset.score);
+      picked++;
+      img.style.opacity = "0";
+      setTimeout(() => img.remove(), 300);
+      scoreboard.textContent = `分數：${score}　｜　進度：${picked} / ${totalTrash}`;
+      if (picked === totalTrash) {
+        message.style.display = "block";
+      }
+    });
+
+    gameArea.appendChild(img);
+  }
+
+  document.getElementById("next-level").addEventListener("click", () => {
+    location.reload();
+  });
+</script>
+
+</body>
+</html>
